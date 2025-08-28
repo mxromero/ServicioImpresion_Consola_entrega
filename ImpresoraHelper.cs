@@ -1,7 +1,8 @@
 ﻿using ServicioImpresion_Consola;
 using System.Drawing;
 using System.Drawing.Printing;
-
+using ZXing;
+using ZXing.Common;
 public class ImpresoraHelper
 {
     private ImpresionData _datos;
@@ -27,60 +28,63 @@ public class ImpresoraHelper
     private void Print(object sender, PrintPageEventArgs e)
     {
         Font font = new Font("Consolas", 10);
-        float y = -4;
-        float salto = 18;
-        string titulo = "AconcaguaFoods S.A.";
+        Font fontBold = new Font("Consolas", 10, FontStyle.Bold);
+        Font fontTitulo = new Font("Consolas", 10, FontStyle.Bold);
+        Font fontPedido = new Font("Consolas", 14, FontStyle.Bold);
 
+        float y = -4;
+        float salto = 19;
+
+        string titulo = "Ticket de Preparación";
+
+        // Centrar título
         float anchoArea = e.MarginBounds.Width;
-        SizeF sizeTitulo = e.Graphics.MeasureString(titulo, font);
+        SizeF sizeTitulo = e.Graphics.MeasureString(titulo, fontTitulo);
         float xTitulo = e.MarginBounds.Left + (anchoArea - sizeTitulo.Width) / 2;
-        e.Graphics.DrawString(titulo, new Font("Consolas", 10, FontStyle.Bold), Brushes.Black, xTitulo, y);
+        e.Graphics.DrawString(titulo, fontTitulo, Brushes.Black, xTitulo, y);
         y += salto * 2;
 
+        // Fecha
         string fechaHora = DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss");
         e.Graphics.DrawString($"Fecha: {fechaHora}", font, Brushes.Black, 5, y);
         y += salto;
 
-        e.Graphics.DrawString($"N° Pedido: {_datos.NumeroPedido}", new Font("Consolas", 10, FontStyle.Bold), Brushes.Black, 5, y);
-        y += salto;
-
-        string tipo = _datos.NumeroPedido.StartsWith("B") ? "Detalle Venta" : "FACTURA";
-        e.Graphics.DrawString($"Tipo: {tipo}", font, Brushes.Black, 5, y);
+        // Número de pedido grande
+        e.Graphics.DrawString($"PEDIDO: {_datos.NumeroPedido}", fontPedido, Brushes.Black, 5, y);
         y += salto * 2;
 
-        // Cabeceras columnas
-        e.Graphics.DrawString("Material", font, Brushes.Black, 5, y);
-        e.Graphics.DrawString("Cant.", font, Brushes.Black, 90, y);
-        e.Graphics.DrawString("V.Unit.", font, Brushes.Black, 140, y);
-        e.Graphics.DrawString("Total", font, Brushes.Black, 210, y);
+        // Cabecera de columnas
+        e.Graphics.DrawString("Material", fontBold, Brushes.Black, 5, y);
+        e.Graphics.DrawString("Cantidad", fontBold, Brushes.Black, 200, y);
         y += salto;
 
+        // Lista de materiales
         for (int i = 0; i < _datos.Materiales.Count; i++)
         {
             string mat = _datos.Materiales[i];
+            string desc = _datos.Descripciones[i];
             int cant = _datos.Cantidades[i];
-            decimal valUnit = _datos.ValorUnitario[i];
-            decimal totalItem = cant * valUnit;
+            string cantFormateada = cant.ToString("N0");
 
-            string cantidadFormateada = cant.ToString("N0");
-            string valUnitFormateado = valUnit.ToString("N0");
-            string totalItemFormateado = totalItem.ToString("N0");
+            // Descripción en la primera línea
+            e.Graphics.DrawString(desc, font, Brushes.Black, 5, y);
+            y += salto - 5;
 
-            string descripcion = _datos.Descripciones[i];
-            string descripcionFormateada = char.ToUpper(descripcion[0]) + descripcion.Substring(1).ToLower();
-            e.Graphics.DrawString($"{descripcionFormateada}\n{mat}", font, Brushes.Black, 5, y);
-            y += salto * 1;
-            e.Graphics.DrawString(cantidadFormateada, font, Brushes.Black, 100, y);
-            e.Graphics.DrawString("$"+valUnitFormateado, font, Brushes.Black, 130, y);
-            e.Graphics.DrawString("$"+totalItemFormateado, font, Brushes.Black, 200, y);
-            y += salto;
+            // Material + Cantidad en la segunda línea
+            e.Graphics.DrawString(mat, font, Brushes.Black, 5, y);
+            e.Graphics.DrawString(cantFormateada, font, Brushes.Black, 200, y);
+            y += salto + 5;
         }
 
+        // Separador final
         y += salto;
-        e.Graphics.DrawString("--------------------------", font, Brushes.Black, 5, y);
+        e.Graphics.DrawString("------------------------------", font, Brushes.Black, 5, y);
         y += salto;
-        e.Graphics.DrawString($"TOTAL: ${_datos.Total.ToString("N0")}", new Font("Consolas", 10, FontStyle.Bold), Brushes.Black, 5, y);
-        y += salto * 2;
-        e.Graphics.DrawString("¡Gracias por tu compra!", font, Brushes.Black, xTitulo, y);
+
+        // Pie de página
+        e.Graphics.DrawString("Ticket generado automáticamente", new Font("Consolas", 8), Brushes.Black, 5, y);
     }
+
+
+
 }

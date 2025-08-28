@@ -15,5 +15,7 @@ namespace ServicioImpresion_Consola
         public List<int> Cantidades { get; set; }       //Cantidad de materiales
         public List<decimal> ValorUnitario { get; set; } // Valor unitaro x item
         public int Total { get; set; }  // Total de la factura o pedido
+      //  public string tipo { get; set; } = null; //Tipo ubicacion impresion Totem o Equipo      
+        
     }
 }
